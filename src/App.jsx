@@ -5,10 +5,15 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import Profile from "./pages/Profile";
 import { Toaster } from "react-hot-toast";
 import Guestroute from "./components/GuestRoute"
-import AdminPanel from "./pages/AdminPanel";
+import AdminPanel from "./pages/AdminHome";
 import AdminLogin from "./pages/AdminLogin";
 import Admincheck from "./components/Admincheck";
 import Cart from "./pages/Cart";
+import AdminLayout from "./pages/AdminLayout";
+import AddProduct from "./pages/AddProduct";
+import AllEmail from "./pages/AllEmail";
+import AdminOrders from "./pages/Order";
+import Ordercheckout from "./pages/Ordercheckout";
 
 function App() {
     return (
@@ -24,11 +29,17 @@ function App() {
                 <Route element={<ProtectedRoute route="/users/check-auth" redirect="/"/>}>
                     <Route path="/Profile" element={<Profile />} />
                     <Route path="/cart" element={<Cart />} />
+                    <Route path="/checkout" element={<Ordercheckout />} />
                 </Route>
 
-                <Route element={<ProtectedRoute route="/owners/check/Admin" redirect="/login/admin"/>}>
-                    <Route path="/AdminPanel" element={<AdminPanel />} />
+                <Route element={<ProtectedRoute route="/owners/check/Admin" redirect="/login/admin" />}>
+                   <Route path="/AdminPanel" element={<AdminLayout />}>
+                    <Route index element={<AdminPanel />} />
+                     <Route path="add-product" element={<AddProduct />} />
+                    <Route path="all-emails" element={<AllEmail />} />
+                    <Route path="orders" element={<AdminOrders />} />
                 </Route>
+               </Route>
 
                 
 

@@ -14,6 +14,6 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react()],
   server: {
-    allowedHosts: ["e-shop-backend-self.vercel.app"]
+    allowedHosts: ['944a-153-117-47-65.ngrok-free.app']
   }
 })

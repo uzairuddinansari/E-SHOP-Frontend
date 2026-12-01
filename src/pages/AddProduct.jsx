@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import axios from "axios";
+import api from "../api/axios";
 import toast from "react-hot-toast";
 import "../../public/stylesheets/AdminPanel.css";
 
@@ -60,9 +59,7 @@ function ColorField({ label, name, value, onChange }) {
     );
 }
 
-function AdminPanel() {
-    const navigate = useNavigate();
-
+function AddProduct() {
     const [products, setProducts] = useState([]);
     const [loadingList, setLoadingList] = useState(true);
     const [submitting, setSubmitting] = useState(false);
@@ -102,11 +99,9 @@ function AdminPanel() {
 
     const GetProduct = async () => {
         try {
-            const res = await axios.get(`${API}/shop`, { withCredentials: true });
+            const res = await api.get("/shop");
             setProducts(res.data);
         } catch (error) {
-            console.log(error);
-            toast.error("Couldn't load products");
         } finally {
             setLoadingList(false);
         }
@@ -128,7 +123,7 @@ function AdminPanel() {
     /* ===== NEW: Edit dabane par product ka data form me bhar do ===== */
     const startEdit = (item) => {
         setEditingId(item._id);
-        setExistingPreview(`data:image/jpeg;base64,${item.image}`);
+        setExistingPreview(item.image);
         setForm({
             image: null, // nayi image na chuni to purani hi rahegi
             name: item.name || "",
@@ -166,21 +161,16 @@ function AdminPanel() {
             });
 
             if (editingId) {
-                await axios.put(`${API}/products/${editingId}`, data, {
-                    withCredentials: true,
-                });
+                await api.put(`/products/${editingId}`, data);
                 toast.success("Product updated");
             } else {
-                await axios.post(`${API}/products/create`, data, {
-                    withCredentials: true,
-                });
+                await api.post("/products/create", data);
                 toast.success("Product created");
             }
 
             cancelEdit();
             GetProduct();
         } catch (error) {
-            setErr(error.response?.data?.message || error.message);
         } finally {
             setSubmitting(false);
         }
@@ -192,27 +182,14 @@ function AdminPanel() {
 
         try {
             setDeletingId(item._id);
-            await axios.delete(`${API}/products/${item._id}`, {
-                withCredentials: true,
-            });
+            await api.delete(`/products/${item._id}`);
 
             setProducts((prev) => prev.filter((p) => p._id !== item._id));
             if (editingId === item._id) cancelEdit();
             toast.success("Product deleted");
         } catch (error) {
-            toast.error(error.response?.data?.message || "Failed to delete product");
         } finally {
             setDeletingId(null);
-        }
-    };
-
-    const logoutAdmin = async () => {
-        try {
-            await axios.post(`${API}/owners/logout`, {}, { withCredentials: true });
-            toast.success("Logged out");
-            navigate("/login/admin", { replace: true });
-        } catch (error) {
-            toast.error("Logout failed");
         }
     };
 
@@ -226,16 +203,6 @@ function AdminPanel() {
 
     return (
         <div className="adm">
-            <header className="adm-bar">
-                <div className="adm-brand">
-                    <strong>Shop admin</strong>
-                    <span>Products</span>
-                </div>
-                <button className="adm-ghost" onClick={logoutAdmin}>
-                    Log out
-                </button>
-            </header>
-
             <div className="adm-layout">
                 {/* ---------- Add / Edit product ---------- */}
                 <section className="adm-panel adm-form-panel">
@@ -381,7 +348,7 @@ function AdminPanel() {
                                         style={{ background: item.bgColor }}
                                     >
                                         <img
-                                            src={`data:image/jpeg;base64,${item.image}`}
+                                            src={item.image}
                                             alt={item.name}
                                         />
                                     </div>
@@ -435,4 +402,4 @@ function AdminPanel() {
     );
 }
 
-export default AdminPanel;
+export default AddProduct;

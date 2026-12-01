@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import axios from "axios";
+import { Link, useNavigate } from "react-router-dom";
+import api from "../api/axios";
 import toast from "react-hot-toast";
 import gsap from "gsap";
 import "../../public/stylesheets/Cart.css";
@@ -51,6 +51,7 @@ function TrashIcon() {
 }
 
 const Cart = () => {
+    const navigate = useNavigate();
     const pageRef = useRef(null);
 
     const [added, setAdded] = useState([]); // server se aayi list (duplicates ke saath)
@@ -61,11 +62,10 @@ const Cart = () => {
     const loadCart = async () => {
         setStatus("loading");
         try {
-            const res = await axios.get(`${API}/cart`, { withCredentials: true });
+            const res = await api.get("/cart");
             setAdded(Array.isArray(res.data) ? res.data : []);
             setStatus("ready");
         } catch (err) {
-            
             setStatus("error");
         }
     };
@@ -119,7 +119,7 @@ const Cart = () => {
         setRemovingId(item._id);
 
         try {
-            await axios.delete(`${API}/cart/${item._id}`, { withCredentials: true });
+            await api.delete(`/cart/${item._id}`);
 
             const row = pageRef.current?.querySelector(`[data-id="${item._id}"]`);
             if (row && !prefersReduced()) {
@@ -131,8 +131,6 @@ const Cart = () => {
             setAdded((prev) => prev.filter((p) => p._id !== item._id));
             toast.success(`${item.name} removed from bag`);
         } catch (err) {
-            const msg = err.response?.data;
-            toast.error(typeof msg === "string" && msg ? msg : "Failed to remove product");
         } finally {
             setRemovingId(null);
         }
@@ -215,7 +213,7 @@ const Cart = () => {
                                             style={{ backgroundColor: item.bgColor || "#F3F0FF" }}
                                         >
                                             <img
-                                                src={`data:image/jpeg;base64,${item.image}`}
+                                                src={item.image}
                                                 alt={item.name}
                                             />
                                         </div>
@@ -277,9 +275,18 @@ const Cart = () => {
                                 </div>
                             </dl>
 
-                            <Link className="cp-primary" to="/Profile">
-                                Continue shopping
-                            </Link>
+                            <button
+                                type="button"
+                                className="cp-primary"
+                                onClick={async () => {
+                                    try {
+                                        const res = await api.get("/checkout");
+                                        navigate(res.data?.redirect || "/checkout");
+                                    } catch (err) {}
+                                }}
+                            >
+                                Checkout
+                            </button>
                         </aside>
                     </div>
                 )}
