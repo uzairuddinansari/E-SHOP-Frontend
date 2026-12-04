@@ -8,6 +8,7 @@ import Guestroute from "./components/GuestRoute"
 import AdminPanel from "./pages/AdminHome";
 import AdminLogin from "./pages/AdminLogin";
 import Admincheck from "./components/Admincheck";
+import ReviewProtected from "./components/ReviewProtected";
 import Cart from "./pages/Cart";
 import AdminLayout from "./pages/AdminLayout";
 import AddProduct from "./pages/AddProduct";
@@ -15,6 +16,7 @@ import AllEmail from "./pages/AllEmail";
 import AdminOrders from "./pages/Order";
 import Ordercheckout from "./pages/Ordercheckout";
 import Article from "./pages/Article";
+import Review from "./pages/Review";
 
 function App() {
     return (
@@ -43,10 +45,12 @@ function App() {
                 </Route>
                </Route>
 
-                
+               <Route element={<ReviewProtected route="/review" redirect="/Profile" />}>
+                   <Route path="/review" element={<Review />} />
+                </Route>
 
                 <Route element={<Admincheck />}> 
-                  <Route path="/login/Admin" element={<AdminLogin />} />
+                  <Route path="/login/admin" element={<AdminLogin />} />
                 </Route>
             </Routes>
         </>

@@ -30,7 +30,7 @@ const AdminOrders = () => {
   const getOrders = async () => {
     setLoading(true);
     try {
-      const res = await api.get("/get/order");
+      const res = await api.get("/orders/get/order");
       setOrders(Array.isArray(res.data) ? res.data : []);
     } catch (err) {
     } finally {
@@ -41,7 +41,7 @@ const AdminOrders = () => {
   const handleStatusChange = async (orderId, newStatus) => {
     setUpdatingId(orderId);
     try {
-      const res = await api.put(`/update/order/${orderId}`, { status: newStatus });
+      const res = await api.put(`/orders/update/order/${orderId}`, { status: newStatus });
       const newOrder = res.data;
 
       setOrders((oldList) =>

@@ -74,9 +74,11 @@ function Ordercheckout() {
 
         setSubmitting(true);
         try {
-            const res = await api.post("/order", form);
+            const res = await api.post("/orders/create", form);
+            localStorage.setItem("reviewToken", res.data.reviewToken);
             setPlacedOrder(res.data?.order || null);
             setStatus("placed");
+
             toast.success("Order placed successfully!");
         } catch (err) {
         } finally {
@@ -104,6 +106,8 @@ function Ordercheckout() {
             </header>
 
             <main className="oc-main">
+
+            
                 {status === "loading" && (
                     <div className="oc-state">
                         <h2>Loading checkout…</h2>
@@ -132,19 +136,31 @@ function Ordercheckout() {
                 )}
 
                 {status === "placed" && (
-                    <div className="oc-state">
-                        <span className="oc-badge-ok">Order Confirmed</span>
-                        <h2>Thank you for your order!</h2>
-                        <p>
-                            {placedOrder?._id
-                                ? `Order ID: ${placedOrder._id} · Status: ${placedOrder.status || "Pending"}`
-                                : "Your order has been received and is pending."}
-                        </p>
-                        <Link to="/Profile" className="oc-primary-link">
-                            Continue shopping
-                        </Link>
-                    </div>
-                )}
+    <div className="oc-state">
+        <span className="oc-badge-ok">Order Confirmed</span>
+
+        <h2>Thank you for your order!</h2>
+
+        <p>
+            {placedOrder?._id
+                ? `Order ID: ${placedOrder._id} · Status: ${placedOrder.status || "Pending"}`
+                : "Your order has been received and is pending."}
+        </p>
+
+        {placedOrder?._id && (
+            <Link
+                to="/review"
+                className="oc-primary-link"
+            >
+                Write a Review
+            </Link>
+        )}
+
+        <Link to="/Profile" className="oc-primary-link">
+            Continue shopping
+        </Link>
+    </div>
+)}
 
                 {status === "ready" && (
                     <>
